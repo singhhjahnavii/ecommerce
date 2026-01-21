@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Welcome to FASHION</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ff4242",
+                        "background-light": "#ffffff",
+                        "background-dark": "#111111",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col font-display bg-gradient-to-br from-[#fcf8f8] via-white to-[#fff5f5] dark:from-[#0a0a0a] dark:via-[#121212] dark:to-[#1a0a0a]">
+    <header class="w-full bg-white/50 dark:bg-black/50 backdrop-blur-md border-b border-gray-200 dark:border-white/10">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-primary p-1.5 rounded-lg text-white">
+                    <i class="fas fa-shopping-bag text-2xl"></i>
+                </div>
+                <h2 class="text-xl font-black tracking-tighter">FASHION.CO</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="window.location.href='login.html'" class="px-6 py-2 border-2 border-primary text-primary font-bold rounded-full hover:bg-primary hover:text-white transition-all">
+                    Sign In
+                </button>
+                <button onclick="window.location.href='register.html'" class="px-6 py-2 bg-primary text-white font-bold rounded-full hover:brightness-110 transition-all shadow-lg shadow-primary/30">
+                    Get Started
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-6 py-12">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="mb-8 inline-block">
+                <span class="inline-block px-4 py-2 bg-primary/10 text-primary font-bold text-sm uppercase tracking-widest rounded-full mb-4">
+                    Premium Fashion Platform
+                </span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-black leading-[0.95] tracking-tight mb-8 bg-gradient-to-r from-gray-900 via-primary to-gray-900 dark:from-white dark:via-primary dark:to-white bg-clip-text text-transparent">
+                Discover Your<br/>Perfect Style
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
+                Curated collections of premium fashion. Elevate your wardrobe with our handpicked selection of contemporary designs and timeless classics.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+                <button onclick="window.location.href='register.html'" class="px-12 py-5 bg-primary text-white font-black text-lg rounded-full hover:scale-105 transition-all shadow-2xl shadow-primary/30 flex items-center gap-3">
+                    Start Shopping
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <button onclick="window.location.href='login.html'" class="px-12 py-5 bg-white dark:bg-[#1a1a1a] border-2 border-gray-200 dark:border-white/20 font-bold text-lg rounded-full hover:border-primary transition-all">
+                    I Have an Account
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto mt-20">
+                <div class="bg-white/50 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-gray-200 dark:border-white/10">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check-circle text-primary text-4xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Authentic Products</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        100% genuine designer pieces from verified brands
+                    </p>
+                </div>
+
+                <div class="bg-white/50 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-gray-200 dark:border-white/10">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shipping-fast text-primary text-4xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Free Shipping</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        Fast and free delivery on all orders worldwide
+                    </p>
+                </div>
+
+                <div class="bg-white/50 dark:bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-gray-200 dark:border-white/10">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-heart text-primary text-4xl"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">Easy Returns</h3>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm">
+                        30-day hassle-free returns on all purchases
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="w-full bg-white/50 dark:bg-black/50 backdrop-blur-md border-t border-gray-200 dark:border-white/10 py-8">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-gray-500 dark:text-gray-400 text-sm">
+                © 2024 FASHION.CO. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (isAuthenticated()) {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

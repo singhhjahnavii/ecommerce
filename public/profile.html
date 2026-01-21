@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>My Profile | FASHION</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#ff4242", "background-light": "#ffffff", "background-dark": "#121212" },
+                    fontFamily: { "display": ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen">
+    <header class="sticky top-0 z-50 bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-gray-100 dark:border-white/10 px-6 lg:px-12 py-4">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <i class="fas fa-shopping-bag text-primary text-3xl"></i>
+                <h1 class="text-2xl font-bold tracking-tight">FASHION</h1>
+            </a>
+            <div class="flex items-center gap-4">
+                <button onclick="window.location.href='cart.html'" class="p-2 hover:text-primary transition-colors relative">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span class="cart-count absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full hidden items-center justify-center font-bold">0</span>
+                </button>
+                <button onclick="window.location.href='index.html'" class="p-2 hover:text-primary transition-colors">
+                    <i class="fas fa-home text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1200px] mx-auto px-6 lg:px-12 py-12">
+        <div class="mb-12">
+            <h1 class="text-4xl font-black mb-2">My Profile</h1>
+            <p class="text-gray-500 dark:text-gray-400">Manage your account and preferences</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Sidebar -->
+            <aside class="lg:col-span-1">
+                <div class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-white/10 p-6">
+                    <div class="text-center mb-6">
+                        <div class="w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center mx-auto mb-4">
+                            <span id="profileInitial" class="text-4xl font-bold">U</span>
+                        </div>
+                        <h2 id="profileName" class="text-xl font-bold mb-1">User</h2>
+                        <p id="profileEmail" class="text-sm text-gray-500">user@example.com</p>
+                    </div>
+
+                    <nav class="space-y-2">
+                        <button onclick="showSection('account')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center gap-3 font-semibold">
+                            <i class="fas fa-user text-primary"></i>
+                            Account Details
+                        </button>
+                        <button onclick="window.location.href='orders.html'" class="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center gap-3 font-semibold">
+                            <i class="fas fa-shopping-bag text-primary"></i>
+                            My Orders
+                        </button>
+                        <button onclick="showSection('wishlist')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors flex items-center gap-3 font-semibold">
+                            <i class="fas fa-heart text-primary"></i>
+                            Wishlist
+                        </button>
+                        <button onclick="logout()" class="w-full text-left px-4 py-3 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors flex items-center gap-3 font-semibold text-red-600">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </button>
+                    </nav>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                <!-- Account Details Section -->
+                <div id="accountSection" class="section-content">
+                    <div class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-white/10 p-8">
+                        <h3 class="text-2xl font-bold mb-6">Account Details</h3>
+                        
+                        <form id="profileForm" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Full Name</label>
+                                <input id="userName" type="text" class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary" placeholder="Your name"/>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Email Address</label>
+                                <input id="userEmail" type="email" class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-100 dark:bg-white/5" readonly/>
+                                <p class="text-xs text-gray-500 mt-1">Email cannot be changed</p>
+                            </div>
+
+                            <div class="pt-4">
+                                <button type="button" onclick="saveProfile()" class="px-8 py-3 bg-primary text-white rounded-lg font-bold hover:brightness-110 transition-all">
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="mt-12 pt-8 border-t border-gray-200 dark:border-white/10">
+                            <h4 class="text-lg font-bold mb-4">Account Statistics</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-gray-50 dark:bg-white/5 rounded-xl p-4 text-center">
+                                    <p class="text-3xl font-black text-primary mb-1" id="totalOrders">0</p>
+                                    <p class="text-sm text-gray-500">Total Orders</p>
+                                </div>
+                                <div class="bg-gray-50 dark:bg-white/5 rounded-xl p-4 text-center">
+                                    <p class="text-3xl font-black text-primary mb-1" id="totalSpent">$0</p>
+                                    <p class="text-sm text-gray-500">Total Spent</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wishlist Section -->
+                <div id="wishlistSection" class="section-content hidden">
+                    <div class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-white/10 p-8">
+                        <h3 class="text-2xl font-bold mb-6">My Wishlist</h3>
+                        <div id="wishlistContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="text-center py-12 col-span-full text-gray-400">Loading wishlist...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        protectPage();
+
+        let currentUser = null;
+
+        async function loadProfile() {
+            try {
+                currentUser = getUser();
+                
+                if (!currentUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Update profile display
+                document.getElementById('profileName').textContent = currentUser.name || 'User';
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                document.getElementById('profileInitial').textContent = (currentUser.name || 'U')[0].toUpperCase();
+                
+                document.getElementById('userName').value = currentUser.name || '';
+                document.getElementById('userEmail').value = currentUser.email;
+
+                // Load orders statistics
+                await loadOrderStats();
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        async function loadOrderStats() {
+            try {
+                const orders = await ordersAPI.getAll();
+                document.getElementById('totalOrders').textContent = orders.length;
+                
+                const totalSpent = orders.reduce((sum, order) => sum + parseFloat(order.total_amount), 0);
+                document.getElementById('totalSpent').textContent = formatCurrency(totalSpent);
+            } catch (error) {
+                console.error('Error loading order stats:', error);
+            }
+        }
+
+        async function loadWishlist() {
+            try {
+                const wishlist = await wishlistAPI.get();
+                const container = document.getElementById('wishlistContainer');
+                
+                if (!wishlist || wishlist.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-12 col-span-full">
+                            <i class="fas fa-heart text-6xl text-gray-300 mb-4"></i>
+                            <p class="text-gray-400 text-lg mb-2">Your wishlist is empty</p>
+                            <button onclick="window.location.href='products.html'" class="mt-4 px-8 py-3 bg-primary text-white rounded-lg font-bold">
+                                Browse Products
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = wishlist.map(item => `
+                    <div class="group cursor-pointer border border-gray-100 dark:border-white/10 rounded-xl overflow-hidden hover:border-primary transition-all">
+                        <div class="aspect-[4/3] bg-cover bg-center" style="background-image: url('${item.products.image_url}');"></div>
+                        <div class="p-4">
+                            <h4 class="font-bold mb-2">${item.products.name}</h4>
+                            <p class="text-primary font-bold text-lg mb-3">${formatCurrency(item.products.price)}</p>
+                            <div class="flex gap-2">
+                                <button onclick="addToCartFromWishlist('${item.products.id}')" class="flex-1 bg-primary text-white py-2 rounded-lg text-sm font-bold hover:brightness-110">
+                                    Add to Cart
+                                </button>
+                                <button onclick="removeFromWishlist('${item.products.id}')" class="px-4 py-2 border border-gray-200 dark:border-white/10 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20">
+                                    <i class="fas fa-trash text-red-600"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading wishlist:', error);
+                document.getElementById('wishlistContainer').innerHTML = 
+                    '<div class="text-center py-12 col-span-full text-red-400">Error loading wishlist</div>';
+            }
+        }
+
+        function saveProfile() {
+            const newName = document.getElementById('userName').value;
+            if (newName && newName !== currentUser.name) {
+                currentUser.name = newName;
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                
+                document.getElementById('profileName').textContent = newName;
+                document.getElementById('profileInitial').textContent = newName[0].toUpperCase();
+                
+                alert('Profile updated successfully!');
+            }
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+            
+            if (section === 'account') {
+                document.getElementById('accountSection').classList.remove('hidden');
+            } else if (section === 'wishlist') {
+                document.getElementById('wishlistSection').classList.remove('hidden');
+                loadWishlist();
+            }
+        }
+
+        async function addToCartFromWishlist(productId) {
+            try {
+                await cartAPI.add(productId, 1);
+                await updateCartCount();
+                alert('Added to cart!');
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        async function removeFromWishlist(productId) {
+            if (!confirm('Remove from wishlist?')) return;
+            
+            try {
+                await wishlistAPI.remove(productId);
+                loadWishlist();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

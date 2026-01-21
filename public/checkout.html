@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Checkout | FASHION</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#ff4242", "background-light": "#ffffff", "background-dark": "#121212" },
+                    fontFamily: { "display": ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen flex flex-col">
+    <header class="w-full flex items-center justify-center border-b border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] px-10 py-6 h-20">
+        <a href="index.html" class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-4xl">shopping_bag</span>
+            <h1 class="text-2xl font-bold">FASHION</h1>
+        </a>
+    </header>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full px-6 lg:px-12 py-10">
+        <div class="max-w-3xl mx-auto mb-12">
+            <div class="relative flex justify-between items-center">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="size-10 rounded-full bg-green-500 text-white flex items-center justify-center font-bold">✓</div>
+                    <span class="text-sm font-bold text-green-500 uppercase">Cart</span>
+                </div>
+                <div class="flex flex-col items-center gap-3">
+                    <div class="size-10 rounded-full bg-primary text-white flex items-center justify-center font-bold shadow-lg">2</div>
+                    <span class="text-sm font-bold text-primary uppercase">Checkout</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-2">
+                <h2 class="text-3xl font-bold mb-8">Shipping Information</h2>
+                
+                <form id="checkoutForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">First Name</label>
+                            <input type="text" id="firstName" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Last Name</label>
+                            <input type="text" id="lastName" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">Address</label>
+                        <input type="text" id="address" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">City</label>
+                            <input type="text" id="city" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">State</label>
+                            <input type="text" id="state" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">ZIP Code</label>
+                            <input type="text" id="zipCode" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Phone</label>
+                            <input type="tel" id="phone" required class="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#1a1a1a] focus:ring-2 focus:ring-primary"/>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-gray-200 dark:border-white/10">
+                        <h3 class="text-2xl font-bold mb-6">Payment Method</h3>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-3 p-4 border-2 border-gray-200 dark:border-white/10 rounded-lg cursor-pointer hover:border-primary">
+                                <input type="radio" name="payment" value="card" checked class="w-5 h-5 text-primary"/>
+                                <span class="font-semibold">Credit/Debit Card</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-4 border-2 border-gray-200 dark:border-white/10 rounded-lg cursor-pointer hover:border-primary">
+                                <input type="radio" name="payment" value="paypal" class="w-5 h-5 text-primary"/>
+                                <span class="font-semibold">PayPal</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-4 border-2 border-gray-200 dark:border-white/10 rounded-lg cursor-pointer hover:border-primary">
+                                <input type="radio" name="payment" value="cod" class="w-5 h-5 text-primary"/>
+                                <span class="font-semibold">Cash on Delivery</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div>
+                <div class="sticky top-28 bg-gray-50 dark:bg-[#1a1a1a] rounded-2xl p-6 border border-gray-200 dark:border-white/10">
+                    <h3 class="text-2xl font-bold mb-6">Order Summary</h3>
+                    
+                    <div id="orderItems" class="space-y-4 mb-6 max-h-64 overflow-y-auto">
+                        <p class="text-gray-400 text-sm">Loading...</p>
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-white/10 pt-4 space-y-3">
+                        <div class="flex justify-between">
+                            <span>Subtotal</span>
+                            <span id="subtotal" class="font-bold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Shipping</span>
+                            <span class="font-bold text-green-600">FREE</span>
+                        </div>
+                        <div class="flex justify-between text-xl font-bold pt-3 border-t">
+                            <span>Total</span>
+                            <span id="total" class="text-primary">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button onclick="placeOrder()" class="w-full mt-6 bg-primary text-white py-4 rounded-lg font-bold text-lg hover:brightness-110 transition-all">
+                        Place Order
+                    </button>
+                    <a href="cart.html" class="block text-center mt-4 text-sm text-gray-500 hover:text-primary">
+                        ← Back to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        protectPage();
+
+        let cartItems = [];
+
+        async function loadCheckoutData() {
+            try {
+                cartItems = await cartAPI.get();
+                
+                if (cartItems.length === 0) {
+                    alert('Your cart is empty');
+                    window.location.href = 'products.html';
+                    return;
+                }
+
+                displayOrderSummary();
+            } catch (error) {
+                console.error('Error loading checkout data:', error);
+                alert('Error loading checkout data');
+            }
+        }
+
+        function displayOrderSummary() {
+            const container = document.getElementById('orderItems');
+            const subtotal = cartItems.reduce((sum, item) => sum + (item.products.price * item.quantity), 0);
+
+            container.innerHTML = cartItems.map(item => `
+                <div class="flex gap-3">
+                    <div class="w-16 h-16 rounded-lg bg-cover bg-center" style="background-image: url('${item.products.image_url}');"></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">${item.products.name}</p>
+                        <p class="text-xs text-gray-500">Qty: ${item.quantity}</p>
+                        <p class="text-sm font-bold text-primary">${formatCurrency(item.products.price * item.quantity)}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('total').textContent = formatCurrency(subtotal);
+        }
+
+        async function placeOrder() {
+            const form = document.getElementById('checkoutForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const shipping_address = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zipCode: document.getElementById('zipCode').value,
+                phone: document.getElementById('phone').value
+            };
+
+            const payment_method = document.querySelector('input[name="payment"]:checked').value;
+
+            const items = cartItems.map(item => ({
+                product_id: item.product_id,
+                quantity: item.quantity,
+                price: item.products.price,
+                size: item.size,
+                color: item.color
+            }));
+
+            try {
+                const order = await ordersAPI.create(shipping_address, payment_method, items);
+                alert('Order placed successfully!');
+                await updateCartCount();
+                window.location.href = 'orders.html';
+            } catch (error) {
+                alert('Error placing order: ' + error.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCheckoutData);
+    </script>
+</body>
+</html>

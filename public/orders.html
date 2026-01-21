@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>My Orders | FASHION</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#ff4242", "background-light": "#ffffff", "background-dark": "#121212" },
+                    fontFamily: { "display": ["Plus Jakarta Sans", "sans-serif"] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark min-h-screen">
+    <header class="sticky top-0 z-50 bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-gray-100 dark:border-white/10 px-6 lg:px-12 py-4">
+        <div class="max-w-[1440px] mx-auto flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-3xl">shopping_bag</span>
+                <h1 class="text-2xl font-bold tracking-tight">FASHION</h1>
+            </a>
+            <div class="flex items-center gap-4">
+                <button onclick="window.location.href='cart.html'" class="p-2 hover:text-primary transition-colors relative">
+                    <span class="material-symbols-outlined">shopping_cart</span>
+                    <span class="cart-count absolute -top-1 -right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full hidden items-center justify-center font-bold">0</span>
+                </button>
+                <button onclick="window.location.href='index.html'" class="p-2 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">home</span>
+                </button>
+                <button onclick="logout()" class="text-sm font-bold text-red-500 hover:underline">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1200px] mx-auto px-6 lg:px-12 py-12">
+        <div class="mb-12">
+            <h1 class="text-4xl font-black mb-2">My Orders</h1>
+            <p class="text-gray-500 dark:text-gray-400">Track and manage your orders</p>
+        </div>
+
+        <div id="ordersContainer" class="space-y-6">
+            <div class="text-center py-20 text-gray-400">Loading orders...</div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        protectPage();
+
+        async function loadOrders() {
+            try {
+                const orders = await ordersAPI.getAll();
+                displayOrders(orders);
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('ordersContainer').innerHTML = 
+                    '<div class="text-center py-20 text-red-400">Error loading orders</div>';
+            }
+        }
+
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            
+            if (!orders || orders.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-20">
+                        <span class="material-symbols-outlined text-6xl text-gray-300 mb-4">receipt_long</span>
+                        <p class="text-gray-400 text-lg mb-2">No orders yet</p>
+                        <p class="text-gray-500 text-sm mb-6">Start shopping to see your orders here</p>
+                        <button onclick="window.location.href='products.html'" class="bg-primary text-white px-8 py-3 rounded-lg font-bold hover:brightness-110">
+                            Start Shopping
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => {
+                const statusColors = {
+                    'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400',
+                    'processing': 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400',
+                    'shipped': 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400',
+                    'delivered': 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400',
+                    'cancelled': 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+                };
+
+                return `
+                    <div class="bg-white dark:bg-[#1a1a1a] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden">
+                        <div class="p-6 border-b border-gray-100 dark:border-white/10">
+                            <div class="flex flex-wrap justify-between items-start gap-4">
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Order ID</p>
+                                    <p class="font-mono font-bold text-sm">#${order.id.substring(0, 8)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Date</p>
+                                    <p class="font-semibold text-sm">${formatDate(order.created_at)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">Total</p>
+                                    <p class="font-bold text-lg text-primary">${formatCurrency(order.total_amount)}</p>
+                                </div>
+                                <div>
+                                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${statusColors[order.status] || statusColors.pending}">
+                                        ${order.status}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6">
+                            <h4 class="font-bold text-sm uppercase tracking-wider mb-4 text-gray-500 dark:text-gray-400">Order Items</h4>
+                            <div class="space-y-4">
+                                ${order.order_items.map(item => `
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-20 h-20 rounded-lg bg-cover bg-center" style="background-image: url('${item.products.image_url}');"></div>
+                                        <div class="flex-1">
+                                            <p class="font-semibold">${item.products.name}</p>
+                                            <p class="text-sm text-gray-500">
+                                                ${item.size ? `Size: ${item.size}` : ''} 
+                                                ${item.color ? `• Color: ${item.color}` : ''} 
+                                                • Qty: ${item.quantity}
+                                            </p>
+                                        </div>
+                                        <p class="font-bold text-primary">${formatCurrency(item.price * item.quantity)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 pt-2 border-t border-gray-100 dark:border-white/10">
+                            <div class="flex gap-4">
+                                <button onclick="viewOrderDetails('${order.id}')" class="flex-1 py-3 bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 rounded-lg font-semibold text-sm transition-all">
+                                    View Details
+                                </button>
+                                ${order.status === 'delivered' ? `
+                                    <button class="flex-1 py-3 bg-primary hover:brightness-110 text-white rounded-lg font-semibold text-sm transition-all">
+                                        Reorder
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewOrderDetails(orderId) {
+            // In a real app, this would show a detailed modal or navigate to a detail page
+            alert('Order details for ID: ' + orderId);
+        }
+
+        document.addEventListener('DOMContentLoaded', loadOrders);
+    </script>
+</body>
+</html>
