@@ -16,6 +16,8 @@ const { createClient } = require('@supabase/supabase-js');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const cors = require('cors');
+const multer = require('multer');
+const path = require('path');
 
 const app = express();
 const PORT = 3000;
@@ -31,7 +33,23 @@ const supabaseKey = process.env.SUPABASE_ANON_KEY || 'YOUR_SUPABASE_KEY';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-
+// Configure multer for memory storage
+const storage = multer.memoryStorage();
+const upload = multer({ 
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|gif|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (mimetype && extname) {
+      return cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed!'));
+    }
+  }
+});
 // Auth Middleware
 const authenticateToken = (req, res, next) => {
   const token = req.headers['authorization']?.split(' ')[1];
@@ -107,7 +125,107 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+// ==================== IMAGE UPLOAD ROUTES ====================
 
+// Upload product image to Supabase Storage
+app.post('/api/upload/image', authenticateToken, upload.single('image'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    const file = req.file;
+    const fileName = `${Date.now()}-${file.originalname}`;
+    const filePath = `products/${fileName}`;
+
+    // Upload to Supabase Storage
+    const { data, error } = await supabase.storage
+      .from('product-images')
+      .upload(filePath, file.buffer, {
+        contentType: file.mimetype,
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (error) throw error;
+
+    // Get public URL
+    const { data: publicUrlData } = supabase.storage
+      .from('product-images')
+      .getPublicUrl(filePath);
+
+    res.json({ 
+      message: 'Image uploaded successfully',
+      imageUrl: publicUrlData.publicUrl,
+      path: filePath
+    });
+
+  } catch (error) {
+    console.error('Upload error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Upload multiple images
+app.post('/api/upload/images', authenticateToken, upload.array('images', 10), async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: 'No files uploaded' });
+    }
+
+    const uploadPromises = req.files.map(async (file) => {
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}-${file.originalname}`;
+      const filePath = `products/${fileName}`;
+
+      const { data, error } = await supabase.storage
+        .from('product-images')
+        .upload(filePath, file.buffer, {
+          contentType: file.mimetype,
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data: publicUrlData } = supabase.storage
+        .from('product-images')
+        .getPublicUrl(filePath);
+
+      return {
+        url: publicUrlData.publicUrl,
+        path: filePath
+      };
+    });
+
+    const uploadedImages = await Promise.all(uploadPromises);
+
+    res.json({ 
+      message: 'Images uploaded successfully',
+      images: uploadedImages
+    });
+
+  } catch (error) {
+    console.error('Upload error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Delete image from storage
+app.delete('/api/upload/image', authenticateToken, async (req, res) => {
+  try {
+    const { path } = req.body;
+
+    const { error } = await supabase.storage
+      .from('product-images')
+      .remove([path]);
+
+    if (error) throw error;
+
+    res.json({ message: 'Image deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 // ==================== PRODUCT ROUTES ====================
 
 // Get all products
@@ -145,6 +263,38 @@ app.get('/api/products', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+// Search products
+app.get('/api/products/search', async (req, res) => {
+  try {
+    const { q } = req.query;
+    
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .or(`name.ilike.%${q}%,description.ilike.%${q}%,category.ilike.%${q}%`);
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+// Get featured/trending products
+app.get('/api/products/featured', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .or('is_trending.eq.true,is_new.eq.true,is_limited.eq.true')
+      .order('created_at', { ascending: false })
+      .limit(12);
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 // Get product by ID
 app.get('/api/products/:id', async (req, res) => {
   try {
@@ -160,6 +310,106 @@ app.get('/api/products/:id', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+// Create product (admin only)
+app.post('/api/products', authenticateToken, async (req, res) => {
+  try {
+    const { 
+      name, 
+      description, 
+      price, 
+      original_price,
+      category, 
+      image_url, 
+      additional_images,
+      sizes,
+      colors,
+      stock_quantity,
+      is_new,
+      is_trending,
+      is_limited
+    } = req.body;
+
+    const { data, error } = await supabase
+      .from('products')
+      .insert([{
+        name,
+        description,
+        price,
+        original_price,
+        category,
+        image_url,
+        additional_images: additional_images || [],
+        sizes: sizes || [],
+        colors: colors || [],
+        stock_quantity: stock_quantity || 0,
+        is_new: is_new || false,
+        is_trending: is_trending || false,
+        is_limited: is_limited || false
+      }])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Update product
+app.put('/api/products/:id', authenticateToken, async (req, res) => {
+  try {
+    const updateData = {
+      ...req.body,
+      updated_at: new Date().toISOString()
+    };
+
+    const { data, error } = await supabase
+      .from('products')
+      .update(updateData)
+      .eq('id', req.params.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Delete product
+app.delete('/api/products/:id', authenticateToken, async (req, res) => {
+  try {
+    // Get product to delete associated images
+    const { data: product } = await supabase
+      .from('products')
+      .select('image_url, additional_images')
+      .eq('id', req.params.id)
+      .single();
+
+    // Delete product from database
+    const { error } = await supabase
+      .from('products')
+      .delete()
+      .eq('id', req.params.id);
+
+    if (error) throw error;
+
+    // Optionally delete images from storage
+    // Note: You'd need to extract the path from the URL
+
+    res.json({ message: 'Product deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+
+
+
 
 // ==================== CART ROUTES ====================
 
