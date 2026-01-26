@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Women's Collection | FASHION</title>
+    <title>Products | FASHION</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -35,8 +35,8 @@
                 </a>
                 <nav class="hidden md:flex items-center gap-8">
                     <a class="text-sm font-medium hover:text-primary transition-colors" href="products.html">Shop</a>
-                    <a class="text-sm font-semibold border-b-2 border-primary pb-1" href="products.html?category=women">Women</a>
-                    <a class="text-sm font-medium hover:text-primary transition-colors" href="products.html?category=men">Men</a>
+                    <a id="navWomen" class="text-sm font-medium hover:text-primary transition-colors" href="products.html?category=women">Women</a>
+                    <a id="navMen" class="text-sm font-medium hover:text-primary transition-colors" href="products.html?category=men">Men</a>
                 </nav>
             </div>
             <div class="flex items-center gap-6">
@@ -62,14 +62,14 @@
         <div class="py-6 flex items-center gap-2 text-[10px] uppercase tracking-widest text-gray-400">
             <a class="hover:text-primary" href="index.html">Home</a>
             <i class="fas fa-chevron-right text-[10px]"></i>
-            <span class="text-gray-900 dark:text-white font-semibold" id="categoryTitle">Women</span>
+            <span class="text-gray-900 dark:text-white font-semibold" id="categoryTitle">Products</span>
         </div>
 
         <div class="mb-10">
             <div class="relative w-full h-40 rounded-2xl overflow-hidden bg-[#FDF2F2] dark:bg-[#2A1A1A] flex flex-col justify-center px-12">
                 <div class="max-w-xl z-10">
-                    <h2 class="text-3xl font-bold mb-1 text-gray-900 dark:text-white">Women's Collection</h2>
-                    <p class="text-sm text-gray-600 dark:text-gray-400">Elegance in every stitch. Discover the season's most-wanted silhouettes.</p>
+                    <h2 id="bannerTitle" class="text-3xl font-bold mb-1 text-gray-900 dark:text-white">Products Collection</h2>
+                    <p id="bannerSubtitle" class="text-sm text-gray-600 dark:text-gray-400">Discover our curated collection of premium fashion.</p>
                 </div>
             </div>
         </div>
@@ -111,17 +111,27 @@
 
     <script src="js/api.js"></script>
     <script>
-        protectAllPages();
+        protectPage();
         
         let allProducts = [];
+        let currentCategory = 'all';
 
         async function loadProducts() {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
-                const category = urlParams.get('category') || 'women';
+                currentCategory = urlParams.get('category') || 'all';
                 const filter = urlParams.get('filter');
                 
-                let filters = { category };
+                // Update navigation highlighting
+                updateNavigation(currentCategory);
+                
+                // Update page title and banner
+                updatePageContent(currentCategory);
+                
+                let filters = {};
+                if (currentCategory !== 'all') {
+                    filters.category = currentCategory;
+                }
                 
                 allProducts = await productsAPI.getAll(filters);
                 
@@ -135,6 +145,46 @@
                 document.getElementById('productsGrid').innerHTML = 
                     '<div class="col-span-full text-center py-12 text-red-400">Error loading products</div>';
             }
+        }
+
+        function updateNavigation(category) {
+            // Remove all active states
+            document.getElementById('navWomen').classList.remove('font-semibold', 'border-b-2', 'border-primary', 'pb-1');
+            document.getElementById('navMen').classList.remove('font-semibold', 'border-b-2', 'border-primary', 'pb-1');
+            
+            // Add active state to current category
+            if (category === 'women') {
+                document.getElementById('navWomen').classList.add('font-semibold', 'border-b-2', 'border-primary', 'pb-1');
+            } else if (category === 'men') {
+                document.getElementById('navMen').classList.add('font-semibold', 'border-b-2', 'border-primary', 'pb-1');
+            }
+        }
+
+        function updatePageContent(category) {
+            const titles = {
+                'women': {
+                    breadcrumb: 'Women',
+                    banner: "Women's Collection",
+                    subtitle: "Elegance in every stitch. Discover the season's most-wanted silhouettes."
+                },
+                'men': {
+                    breadcrumb: 'Men',
+                    banner: "Men's Collection",
+                    subtitle: "Bold styles for the modern gentlemen. Elevate your wardrobe with confidence."
+                },
+                'all': {
+                    breadcrumb: 'All Products',
+                    banner: 'Shop All',
+                    subtitle: 'Discover our complete collection of premium fashion.'
+                }
+            };
+            
+            const content = titles[category] || titles['all'];
+            
+            document.getElementById('categoryTitle').textContent = content.breadcrumb;
+            document.getElementById('bannerTitle').textContent = content.banner;
+            document.getElementById('bannerSubtitle').textContent = content.subtitle;
+            document.title = `${content.breadcrumb} | FASHION`;
         }
 
         function displayProducts(products) {

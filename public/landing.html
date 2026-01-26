@@ -115,9 +115,18 @@
 
     <script src="js/api.js"></script>
     <script>
-        if (isAuthenticated()) {
-            window.location.href = 'index.html';
-        }
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // Check if isAuthenticated function exists and user is logged in
+                if (typeof isAuthenticated === 'function' && isAuthenticated()) {
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                // If there's an error, just show the landing page
+                console.error('Error checking authentication:', error);
+            }
+        });
     </script>
 </body>
 </html>
